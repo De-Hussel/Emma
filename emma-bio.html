@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Emma leert Biologie 🌿</title>
+<style>
+  :root {
+    --bg:           #f2f7f0;
+    --bg2:          #e4f0df;
+    --bg3:          #d3e9cb;
+    --text:         #1a2e1a;
+    --text2:        #5a7055;
+    --border:       rgba(60,120,60,0.15);
+    --border2:      rgba(60,120,60,0.28);
+    --green:        #3a8a3e;
+    --green-dark:   #2a6a2e;
+    --green-light:  #e4f0df;
+    --green-text:   #1a4f1e;
+    --correct-bg:   #d6f0d0;
+    --correct-text: #1a5020;
+    --correct-brd:  #4aaa50;
+    --almost-bg:    #fef3d0;
+    --almost-text:  #6a4400;
+    --almost-brd:   #d4a020;
+    --wrong-bg:     #fde8e8;
+    --wrong-text:   #5a1515;
+    --wrong-brd:    #c03030;
+    --radius:       14px;
+    --radius-lg:    20px;
+    --shadow:       0 2px 12px rgba(60,120,60,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(160deg, #c8e6c0 0%, #dcedc8 40%, #e8f5e9 70%, #f1f8e9 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 1rem 1rem 3rem;
+  }
+
+  .app { width: 100%; max-width: 440px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HEADER */
+  .app-header { text-align: center; padding: 1.4rem 0 0.8rem; }
+  .leaf-icon { font-size: 42px; display: block; margin-bottom: 5px; filter: drop-shadow(0 2px 6px rgba(60,140,60,0.3)); }
+  .app-header .name { font-size: 28px; font-weight: 800; color: var(--green); letter-spacing: -0.5px; }
+  .app-header .sub  { font-size: 13px; color: var(--text2); margin-top: 3px; font-weight: 500; }
+
+  /* CHAPTER CARDS on start screen */
+  .chapter-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem; }
+  .chapter-card {
+    background: rgba(255,255,255,0.88);
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.15s;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .chapter-card:active { transform: scale(0.98); }
+  .chapter-card.selected {
+    border-color: var(--green);
+    background: rgba(58,138,62,0.08);
+    box-shadow: 0 0 0 2px rgba(58,138,62,0.25);
+  }
+  .chapter-card .cc-icon { font-size: 28px; flex-shrink: 0; }
+  .chapter-card .cc-body { flex: 1; }
+  .chapter-card .cc-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .chapter-card .cc-sub   { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .chapter-card .cc-count { font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-light); padding: 3px 8px; border-radius: 99px; flex-shrink: 0; }
+  .chapter-card .cc-check { font-size: 18px; flex-shrink: 0; }
+
+  /* SELECT ALL */
+  .select-all-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .link-btn { background: none; border: none; color: var(--green); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; padding: 4px 0; text-decoration: underline; }
+
+  /* MODE INFO */
+  .mode-info-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--green-light); border-radius: var(--radius);
+    padding: 11px 14px; margin-bottom: 10px;
+    border: 1px solid var(--border2);
+  }
+  .mode-info-box span { font-size: 18px; }
+  .mode-info-box p { font-size: 12px; color: var(--green-text); line-height: 1.4; }
+
+  /* CARDS */
+  .card {
+    background: rgba(255,255,255,0.88);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+  /* TABS */
+  .tab-bar {
+    display: flex; gap: 5px; margin-bottom: 1rem;
+    background: rgba(255,255,255,0.6); padding: 5px;
+    border-radius: var(--radius-lg); border: 0.5px solid var(--border2);
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 6px; border-radius: var(--radius); border: none;
+    background: transparent; color: var(--text2); font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: all 0.15s; line-height: 1.3;
+    text-align: center;
+  }
+  .tab-btn.active { background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(58,138,62,0.3); }
+
+  /* STATS */
+  .stat-row { display: flex; gap: 9px; margin-bottom: 0.8rem; }
+  .stat-card {
+    flex: 1; background: rgba(255,255,255,0.85); border-radius: var(--radius);
+    padding: 9px 5px; text-align: center; border: 0.5px solid var(--border2);
+    box-shadow: var(--shadow);
+  }
+  .stat-num { font-size: 19px; font-weight: 800; color: var(--green); }
+  .stat-lbl { font-size: 10px; color: var(--text2); margin-top: 1px; font-weight: 600; text-transform: uppercase; }
+
+  /* PROGRESS */
+  .progress-wrap { background: rgba(58,138,62,0.15); border-radius: 99px; height: 7px; margin-bottom: 0.8rem; overflow: hidden; }
+  .progress-fill { height: 7px; border-radius: 99px; background: linear-gradient(90deg, #7bc67e, #3a8a3e); transition: width 0.4s ease; }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: rgba(255,255,255,0.93);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.3rem 1.2rem 1.1rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 4px; }
+  .chapter-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; padding: 4px 11px; border-radius: 99px;
+    background: var(--green-light); color: var(--green-text);
+    font-weight: 700; border: 1px solid var(--border2);
+  }
+  .mode-badge {
+    display: inline-block; font-size: 11px; padding: 4px 10px;
+    border-radius: 99px; background: rgba(58,138,62,0.1); color: var(--green-text); font-weight: 600;
+  }
+  .question-label { font-size: 11px; color: var(--text2); margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .big-word { font-size: 21px; font-weight: 700; color: var(--text); line-height: 1.35; margin-bottom: 4px; min-height: 32px; }
+  .big-word.definitie { font-size: 15px; font-style: italic; font-weight: 600; line-height: 1.55; }
+
+  /* INPUT */
+  .answer-input {
+    width: 100%; font-size: 16px; padding: 13px 15px;
+    border-radius: var(--radius); border: 2px solid var(--border2);
+    background: rgba(255,255,255,0.9); color: var(--text);
+    margin-bottom: 11px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s; font-family: inherit;
+  }
+  .answer-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(58,138,62,0.15); }
+
+  /* MC */
+  .mc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+  .mc-grid.full { grid-template-columns: 1fr; }
+  .mc-btn {
+    padding: 12px 11px; border-radius: var(--radius);
+    border: 1.5px solid var(--border2); background: rgba(255,255,255,0.85);
+    color: var(--text); font-size: 13px; cursor: pointer; text-align: left;
+    line-height: 1.4; font-family: inherit; font-weight: 500; transition: transform 0.1s, background 0.12s;
+  }
+  .mc-btn:hover { background: var(--bg2); }
+  .mc-btn:active { transform: scale(0.97); }
+  .mc-btn.correct { background: var(--correct-bg); border-color: var(--correct-brd); color: var(--correct-text); font-weight: 600; }
+  .mc-btn.wrong   { background: var(--wrong-bg);   border-color: var(--wrong-brd);   color: var(--wrong-text);   font-weight: 600; }
+
+  /* FEEDBACK */
+  .feedback-box {
+    padding: 12px 15px; border-radius: var(--radius); font-size: 13px;
+    margin-bottom: 11px; display: none; font-weight: 500; line-height: 1.5;
+  }
+  .feedback-box.correct { background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-brd); }
+  .feedback-box.almost  { background: var(--almost-bg);  color: var(--almost-text);  border: 1px solid var(--almost-brd); }
+  .feedback-box.wrong   { background: var(--wrong-bg);   color: var(--wrong-text);   border: 1px solid var(--wrong-brd); }
+
+  /* BUTTONS */
+  .btn-primary {
+    width: 100%; padding: 15px; border-radius: var(--radius); border: none;
+    background: linear-gradient(135deg, #4aaa50, #2e7d32);
+    color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-bottom: 9px; font-family: inherit;
+    letter-spacing: 0.2px; transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 3px 12px rgba(46,125,50,0.35);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    width: 100%; padding: 12px; border-radius: var(--radius);
+    border: 1.5px solid var(--border2); background: rgba(255,255,255,0.7);
+    color: var(--text2); font-size: 13px; cursor: pointer; margin-bottom: 9px;
+    font-family: inherit; font-weight: 600; transition: background 0.1s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.95); }
+
+  /* STREAK */
+  .streak-badge {
+    display: inline-block; background: linear-gradient(135deg, #ffd54f, #ff8f00);
+    color: #3e2000; font-size: 13px; font-weight: 700; padding: 5px 13px;
+    border-radius: 99px; box-shadow: 0 2px 8px rgba(255,143,0,0.3);
+  }
+
+  /* DONE */
+  .done-icon  { font-size: 58px; display: block; text-align: center; margin-bottom: 9px; }
+  .done-title { font-size: 24px; font-weight: 800; text-align: center; color: var(--green); margin-bottom: 5px; }
+  .done-sub   { font-size: 13px; color: var(--text2); text-align: center; }
+  .score-bar-wrap { background: var(--bg3); border-radius: 99px; height: 9px; margin: 10px 0 3px; overflow: hidden; }
+  .score-bar-fill { height: 9px; border-radius: 99px; background: linear-gradient(90deg, #7bc67e, #2e7d32); transition: width 0.6s ease; }
+  .score-label { font-size: 11px; color: var(--text2); text-align: right; font-weight: 600; }
+  .wrong-list { list-style: none; }
+  .wrong-list li {
+    padding: 8px 0; border-bottom: 0.5px solid var(--border);
+    font-size: 12px; display: flex; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; align-items: baseline;
+  }
+  .badge-wrong { color: var(--wrong-brd); font-weight: 700; flex-shrink: 0; font-size: 11px; }
+  .section-title { font-size: 12px; font-weight: 700; margin-bottom: 9px; color: var(--text); text-transform: uppercase; letter-spacing: 0.4px; }
+
+  /* EFFECTS */
+  #confetti-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; }
+  .rocket-overlay  { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9998; overflow:hidden; }
+  .rocket { position:absolute; font-size:30px; animation: rocketFly 1.2s ease-in forwards; }
+  @keyframes rocketFly { 0%{transform:translateY(0) rotate(-45deg) scale(1);opacity:1;} 100%{transform:translateY(-120vh) rotate(-45deg) scale(0.5);opacity:0;} }
+  .star-burst { position:fixed; font-size:24px; pointer-events:none; z-index:9999; animation: starPop 0.8s ease-out forwards; }
+  @keyframes starPop { 0%{transform:scale(0) rotate(0deg);opacity:1;} 60%{transform:scale(1.4) rotate(180deg);opacity:1;} 100%{transform:scale(0.8) rotate(360deg);opacity:0;} }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} }
+  .shake { animation: shake 0.4s ease; }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+<div class="rocket-overlay" id="rocket-overlay"></div>
+
+<div class="app">
+
+<!-- ═══ START ═══ -->
+<div class="screen active" id="screen-start">
+  <div class="app-header">
+    <span class="leaf-icon">🌿</span>
+    <div class="name">Hoi Emma!</div>
+    <div class="sub">Biologie — Hoofdstuk 6: Mens en milieu</div>
+  </div>
+
+  <div class="tab-bar" id="main-tab-bar">
+    <button class="tab-btn active" id="mtab-begrippen"  onclick="setMainTab('begrippen')">📖 Begrippen</button>
+    <button class="tab-btn"        id="mtab-processen"  onclick="setMainTab('processen')">⚙️ Processen</button>
+    <button class="tab-btn"        id="mtab-invulopdracht" onclick="setMainTab('invulopdracht')">✏️ Invulopdracht</button>
+  </div>
+
+  <!-- BEGRIPPEN tab -->
+  <div id="tab-begrippen">
+    <div class="card">
+      <p class="card-title">📚 Kies onderdelen</p>
+      <div class="chapter-list" id="chapter-list-b"></div>
+    </div>
+    <div class="select-all-row">
+      <button class="link-btn" onclick="selectAllB(true)">Alles selecteren</button>
+      <button class="link-btn" onclick="selectAllB(false)">Alles deselecteren</button>
+    </div>
+  </div>
+
+  <!-- PROCESSEN tab -->
+  <div id="tab-processen" style="display:none;">
+    <div class="card">
+      <p class="card-title">⚙️ Kies proces</p>
+      <div class="chapter-list" id="chapter-list-p"></div>
+    </div>
+    <div class="select-all-row">
+      <button class="link-btn" onclick="selectAllP(true)">Alles selecteren</button>
+      <button class="link-btn" onclick="selectAllP(false)">Alles deselecteren</button>
+    </div>
+  </div>
+
+  <!-- INVULOPDRACHT tab -->
+  <div id="tab-invulopdracht" style="display:none;">
+    <div class="card">
+      <p class="card-title">✏️ Invulopdrachten</p>
+      <div class="chapter-list" id="chapter-list-i"></div>
+    </div>
+    <div class="select-all-row">
+      <button class="link-btn" onclick="selectAllI(true)">Alles selecteren</button>
+      <button class="link-btn" onclick="selectAllI(false)">Alles deselecteren</button>
+    </div>
+  </div>
+
+  <div class="mode-info-box">
+    <span>🎲</span>
+    <p>Lange definities altijd meerkeuze. Typen alleen voor korte begrippen en invulwoorden. Begrippen worden in beide richtingen getoetst.</p>
+  </div>
+
+  <button class="btn-primary" id="start-btn" onclick="startSession()">Start oefenen 🚀</button>
+</div>
+
+<!-- ═══ PRACTICE ═══ -->
+<div class="screen" id="screen-practice">
+  <div style="padding-top:0.8rem;">
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="stat-correct">0</div><div class="stat-lbl">✅ Goed</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-almost">0</div><div class="stat-lbl">🟡 Bijna</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-remaining">0</div><div class="stat-lbl">📝 Te gaan</div></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div id="streak-display" style="text-align:center; margin-bottom:9px; min-height:26px;"></div>
+
+    <div class="question-card" id="question-card">
+      <div class="q-meta">
+        <div class="chapter-badge" id="chapter-label">🌍 Koolstofkringloop</div>
+        <div class="mode-badge"    id="mode-badge">🔘 Meerkeuze</div>
+      </div>
+      <p class="question-label" id="question-label">Wat is de definitie van:</p>
+      <p class="big-word" id="question-word">—</p>
+    </div>
+
+    <div id="type-input-wrap" style="display:none;">
+      <input type="text" class="answer-input" id="answer-input"
+             placeholder="Typ jouw antwoord..."
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button class="btn-primary" onclick="checkAnswer()">Controleer ✓</button>
+    </div>
+    <div id="mc-wrap" style="display:none;">
+      <div class="mc-grid" id="mc-grid"></div>
+    </div>
+
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="btn-primary" id="next-btn" style="display:none" onclick="nextQuestion()">Volgende →</button>
+    <button class="btn-secondary" onclick="goToStart()">← Terug naar start</button>
+  </div>
+</div>
+
+<!-- ═══ DONE ═══ -->
+<div class="screen" id="screen-done">
+  <div style="padding-top:0.8rem;">
+    <div class="card" style="padding:1.8rem 1.4rem; text-align:center;">
+      <span class="done-icon" id="done-icon">🌟</span>
+      <p class="done-title"   id="done-title">Klaar!</p>
+      <p class="done-sub"     id="done-summary"></p>
+      <div class="score-bar-wrap"><div class="score-bar-fill" id="score-bar" style="width:0%"></div></div>
+      <p class="score-label"  id="score-pct-label"></p>
+    </div>
+    <div class="card" id="wrong-recap" style="display:none;">
+      <p class="section-title">🔁 Nog even herhalen</p>
+      <ul class="wrong-list" id="wrong-list"></ul>
+    </div>
+    <button class="btn-primary"   id="retry-btn" onclick="retryWrong()" style="display:none;">🔁 Foute begrippen opnieuw</button>
+    <button class="btn-secondary" onclick="restartAll()">🔄 Alles opnieuw</button>
+    <button class="btn-secondary" onclick="goToStart()">🏠 Terug naar start</button>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA  —  Hoofdstuk 6: Mens en milieu
+// ══════════════════════════════════════════════════════
+
+// ── BEGRIPPEN (begrip ↔ definitie) ──
+const BEGRIPPEN = [
+
+  // 6A  Koolstofkringloop
+  {begrip:"koolstofkringloop",           def:"de natuurlijke kringloop waarbij koolstof (C) via planten, dieren en CO₂ rondgaat in de natuur",                         cat:"6A"},
+  {begrip:"fotosynthese",                def:"proces waarbij planten met zonne-energie, water en CO₂ glucose en zuurstof maken",                                        cat:"6A"},
+  {begrip:"celademhaling",               def:"afbraak van glucose met zuurstof, waarbij CO₂, water en energie vrijkomen",                                               cat:"6A"},
+  {begrip:"producent",                   def:"organisme dat zelf organische stoffen maakt via fotosynthese (bijv. plant)",                                              cat:"6A"},
+  {begrip:"consument",                   def:"organisme dat eet van andere organismen om energie te krijgen",                                                           cat:"6A"},
+  {begrip:"glucose",                     def:"enkelvoudige suiker (C₆H₁₂O₆) die dient als energiebron voor cellen",                                                   cat:"6A"},
+  {begrip:"fossiele brandstoffen",       def:"brandstoffen ontstaan uit resten van planten en dieren (steenkool, aardolie, aardgas)",                                   cat:"6A"},
+  {begrip:"verstoorde koolstofkringloop",def:"situatie waarbij door het verbranden van fossiele brandstoffen meer CO₂ in de lucht komt dan planten kunnen opnemen",    cat:"6A"},
+  {begrip:"natuurlijke koolstofkringloop",def:"situatie waarbij er precies genoeg CO₂ in de lucht is om de aarde warm te houden; planten nemen evenveel op als er vrijkomt", cat:"6A"},
+
+  // 6B  Broeikaseffect
+  {begrip:"broeikaseffect",              def:"het vasthouden van warmte door broeikasgassen in de dampkring",                                                           cat:"6B"},
+  {begrip:"natuurlijk broeikaseffect",   def:"het normale tegenhouden van warmtestraling door CO₂, waardoor de aarde leefbaar warm blijft",                            cat:"6B"},
+  {begrip:"versterkt broeikaseffect",    def:"extra opwarming van de aarde doordat meer CO₂ in de lucht meer warmte vasthoudt",                                        cat:"6B"},
+  {begrip:"broeikasgas",                 def:"gas (zoals CO₂) dat warmtestraling tegenhoudt en zo bijdraagt aan het broeikaseffect",                                   cat:"6B"},
+  {begrip:"opwarming van de aarde",      def:"stijging van de gemiddelde temperatuur op aarde door het versterkte broeikaseffect",                                     cat:"6B"},
+  {begrip:"poolijs smelten",             def:"gevolg van opwarming waarbij het ijs op de noordpool en gletsjers smelt, waardoor het zeespiegel stijgt",                cat:"6B"},
+  {begrip:"klimaatverandering",          def:"verandering van het klimaat door opwarming: hogere temperaturen en meer neerslag, ook in Nederland",                     cat:"6B"},
+
+  // 6C  Verzuring
+  {begrip:"ammoniak",                    def:"stinkend gas (NH₃) in dierlijke mest dat verzuring van de bodem veroorzaakt",                                            cat:"6C"},
+  {begrip:"verzuring",                   def:"het zuurder worden van de bodem door salpeterzuur uit ammoniak",                                                         cat:"6C"},
+  {begrip:"salpeterzuur",                def:"zure stof die ontstaat als ammoniak reageert met zuurstof en water in de lucht, en die op de bodem valt met regen",      cat:"6C"},
+  {begrip:"nitraat",                     def:"stof die bacteriën maken van ammoniak in de bodem; hierbij komt ook salpeterzuur vrij",                                  cat:"6C"},
+  {begrip:"uitloging",                   def:"het uitspoelen van mineralen uit de bodem naar het grondwater door verzuring",                                            cat:"6C"},
+  {begrip:"giftige stoffen (verzuring)", def:"stoffen zoals lood en aluminium die vrijkomen in de bodem bij verzuring; aluminium beschadigt wortelharen van planten",  cat:"6C"},
+
+  // 6D  Vermesting
+  {begrip:"vermesting",                  def:"te veel voedingsstoffen (stikstof, fosfaat) in de bodem of het water door mest of kunstmest",                            cat:"6D"},
+  {begrip:"eutrofiëring",                def:"overmatige groei van algen in water door te veel voedingsstoffen, waarna het water troebel wordt en zuurstoftekort ontstaat", cat:"6D"},
+  {begrip:"algengroei",                  def:"snelle groei van algen door vermesting, die het licht voor waterplanten wegneemt",                                        cat:"6D"},
+  {begrip:"zuurstoftekort (water)",      def:"situatie waarbij afstervende algen worden afgebroken door bacteriën die alle zuurstof verbruiken, waardoor vissen sterven", cat:"6D"},
+  {begrip:"kunstmest",                   def:"chemisch geproduceerde meststof met stikstof en fosfaat die de bodem verrijkt maar ook vermesting kan veroorzaken",      cat:"6D"},
+];
+
+// ── PROCESSEN (stappen in volgorde) ──
+const PROCESSEN = [
+  // Koolstofkringloop natuurlijk
+  {begrip:"Stap 1 – Koolstofkringloop (nat.)",  def:"Planten nemen CO₂ op uit de lucht en maken er glucose van via fotosynthese",                            cat:"KK"},
+  {begrip:"Stap 2 – Koolstofkringloop (nat.)",  def:"Dieren eten de planten en gebruiken de glucose als energiebron",                                        cat:"KK"},
+  {begrip:"Stap 3 – Koolstofkringloop (nat.)",  def:"Bij celademhaling van planten en dieren komt CO₂ weer vrij in de lucht",                               cat:"KK"},
+  {begrip:"Stap 4 – Koolstofkringloop (nat.)",  def:"De hoeveelheid CO₂ in de lucht blijft in evenwicht: kringloop is gesloten",                            cat:"KK"},
+  // Verstoorde koolstofkringloop
+  {begrip:"Stap 1 – Verstoorde kringloop",       def:"Mensen verbranden fossiele brandstoffen (steenkool, aardolie, aardgas)",                               cat:"VK"},
+  {begrip:"Stap 2 – Verstoorde kringloop",       def:"Daarbij komt extra CO₂ vrij in de lucht",                                                              cat:"VK"},
+  {begrip:"Stap 3 – Verstoorde kringloop",       def:"Planten kunnen niet al die extra CO₂ opnemen: de kringloop is verstoord",                              cat:"VK"},
+  {begrip:"Stap 4 – Verstoorde kringloop",       def:"De hoeveelheid CO₂ in de lucht neemt steeds toe (zie grafiek: 300 → 420 ppm)",                        cat:"VK"},
+  // Broeikaseffect
+  {begrip:"Stap 1 – Broeikaseffect",             def:"Zonnestraling bereikt de aarde en warmt het aardoppervlak op",                                         cat:"BK"},
+  {begrip:"Stap 2 – Broeikaseffect",             def:"'s Nachts straalt de aarde die warmte terug de ruimte in",                                             cat:"BK"},
+  {begrip:"Stap 3 – Broeikaseffect",             def:"CO₂ in de lucht houdt een deel van die warmtestraling tegen (natuurlijk broeikaseffect)",             cat:"BK"},
+  {begrip:"Stap 4 – Broeikaseffect",             def:"Door meer CO₂ wordt méér warmte vastgehouden → versterkt broeikaseffect → extra opwarming",           cat:"BK"},
+  // Verzuring
+  {begrip:"Stap 1 – Verzuring",                  def:"Ammoniak uit dierlijke mest komt in de lucht terecht",                                                 cat:"VZ"},
+  {begrip:"Stap 2 – Verzuring",                  def:"Ammoniak reageert met zuurstof en water → salpeterzuur; bij regen valt dit op de bodem",              cat:"VZ"},
+  {begrip:"Stap 3 – Verzuring",                  def:"Ammoniak trekt ook de bodem in; bacteriën maken er nitraat van, waarbij salpeterzuur vrijkomt",       cat:"VZ"},
+  {begrip:"Stap 4 – Verzuring",                  def:"Door het zuur lossen mineralen op en spoelen naar het grondwater (wortels bereiken ze niet meer)",    cat:"VZ"},
+  {begrip:"Stap 5 – Verzuring",                  def:"Giftige stoffen (lood, aluminium) komen vrij; aluminium beschadigt de wortelharen van planten",       cat:"VZ"},
+];
+
+// ── INVULOPDRACHTEN ──
+// Elk item heeft 'distractors': 3 hand-gekozen plausibele foute antwoorden.
+// Zo krijgt Emma nooit willekeurige begrippen als keuze, maar altijd passende alternatieven.
+const INVUL = [
+
+  // Broeikaseffect
+  {vraag:"Door het verbranden van fossiele brandstoffen komt er meer [...] in de lucht.",
+   antwoord:"CO₂",          distractors:["O₂","stikstof","waterdamp"],                                    cat:"IK"},
+
+  {vraag:"Het vasthouden van warmte door CO₂ heet het [...] effect.",
+   antwoord:"broeikaseffect", distractors:["klimaateffect","warmteeffect","zonneeffect"],                  cat:"IK"},
+
+  {vraag:"Het normale broeikaseffect heet het [...] broeikaseffect.",
+   antwoord:"natuurlijke",  distractors:["versterkte","gevaarlijke","chemische"],                          cat:"IK"},
+
+  {vraag:"Als er meer CO₂ in de lucht zit, wordt het broeikaseffect [...] (sterker of zwakker?).",
+   antwoord:"sterker",      distractors:["zwakker","gelijk","kleiner"],                                    cat:"IK"},
+
+  {vraag:"Door het versterkte broeikaseffect smelt het [...] op de noordpool.",
+   antwoord:"poolijs",      distractors:["zeeniveau","grondwater","sneeuw"],                               cat:"IK"},
+
+  {vraag:"Door het smelten van poolijs stijgt het [...] in rivieren en zeeën.",
+   antwoord:"waterpeil",    distractors:["temperatuur","zoutgehalte","zeebodem"],                          cat:"IK"},
+
+  {vraag:"Steenkool, aardolie en aardgas zijn voorbeelden van fossiele [...].",
+   antwoord:"brandstoffen", distractors:["mineralen","gassen","grondstoffen"],                             cat:"IK"},
+
+  // Koolstofkringloop
+  {vraag:"Planten nemen [...] op uit de lucht tijdens fotosynthese.",
+   antwoord:"CO₂",          distractors:["O₂","stikstof","water"],                                        cat:"IV"},
+
+  {vraag:"Bij fotosynthese maken planten glucose én [...].",
+   antwoord:"O₂",           distractors:["CO₂","stikstof","water"],                                       cat:"IV"},
+
+  {vraag:"Bij celademhaling van dieren en planten komt [...] vrij in de lucht.",
+   antwoord:"CO₂",          distractors:["O₂","glucose","stikstof"],                                      cat:"IV"},
+
+  {vraag:"In de natuurlijke koolstofkringloop blijft de hoeveelheid CO₂ in de lucht [...].",
+   antwoord:"gelijk",       distractors:["stijgen","dalen","verdubbelen"],                                 cat:"IV"},
+
+  {vraag:"De koolstofkringloop is verstoord omdat mensen fossiele brandstoffen veel sneller [...] dan planten CO₂ kunnen opnemen.",
+   antwoord:"verbranden",   distractors:["produceren","opslaan","afbreken"],                               cat:"IV"},
+
+  // Verzuring
+  {vraag:"Het stinkende gas [...] in dierlijke mest veroorzaakt verzuring van de bodem.",
+   antwoord:"ammoniak",     distractors:["salpeterzuur","methaan","stikstof"],                             cat:"IVZ"},
+
+  {vraag:"Als ammoniak reageert met zuurstof en water in de lucht, ontstaat [...].",
+   antwoord:"salpeterzuur", distractors:["ammoniak","nitraat","zoutzuur"],                                 cat:"IVZ"},
+
+  {vraag:"Bacteriën in de bodem zetten ammoniak om in [...], waarbij ook salpeterzuur vrijkomt.",
+   antwoord:"nitraat",      distractors:["glucose","fosfaat","ammoniak"],                                  cat:"IVZ"},
+
+  {vraag:"Door verzuring lossen [...] uit de bodem op en spoelen naar het grondwater.",
+   antwoord:"mineralen",    distractors:["bacteriën","algen","wortelcellen"],                              cat:"IVZ"},
+
+  {vraag:"Aluminium dat vrijkomt door verzuring beschadigt de [...] van planten.",
+   antwoord:"wortelharen",  distractors:["bladeren","celmembranen","chloroplasten"],                       cat:"IVZ"},
+
+  // Vermesting
+  {vraag:"Te veel voedingsstoffen (stikstof, fosfaat) in de bodem of het water heet [...].",
+   antwoord:"vermesting",   distractors:["verzuring","eutrofiëring","vervuiling"],                         cat:"IVM"},
+
+  {vraag:"Door vermesting groeien [...] snel, waardoor waterplanten geen licht meer krijgen.",
+   antwoord:"algen",        distractors:["bacteriën","planten","vissen"],                                  cat:"IVM"},
+
+  {vraag:"Als algen afsterven, verbruiken [...] bij de afbraak veel zuurstof, waardoor vissen sterven.",
+   antwoord:"bacteriën",    distractors:["algen","vissen","planten"],                                      cat:"IVM"},
+
+  {vraag:"Door de overmatige algengroei raakt het water [...], waardoor er zuurstoftekort ontstaat.",
+   antwoord:"troebel",      distractors:["schoon","zout","diep"],                                          cat:"IVM"},
+];
+
+// ── META ──
+const B_CATS = ["6A","6B","6C","6D"];
+const B_META = {
+  "6A": {icon:"🌱", title:"Koolstofkringloop",     sub:"Fotosynthese, glucose, fossiele brandstoffen"},
+  "6B": {icon:"🌡️", title:"Broeikaseffect",         sub:"Natuurlijk & versterkt, gevolgen"},
+  "6C": {icon:"⚗️", title:"Verzuring",              sub:"Ammoniak, salpeterzuur, bodemschade"},
+  "6D": {icon:"💧", title:"Vermesting",              sub:"Eutrofiëring, algengroei, zuurstoftekort"},
+};
+
+const P_CATS = ["KK","VK","BK","VZ"];
+const P_META = {
+  "KK": {icon:"🌱", title:"Natuurlijke koolstofkringloop", sub:"4 stappen"},
+  "VK": {icon:"🏭", title:"Verstoorde koolstofkringloop",  sub:"4 stappen"},
+  "BK": {icon:"🌡️", title:"Broeikaseffect stap voor stap", sub:"4 stappen"},
+  "VZ": {icon:"⚗️", title:"Verzuring stap voor stap",      sub:"5 stappen"},
+};
+
+const I_CATS = ["IK","IV","IVZ","IVM"];
+const I_META = {
+  "IK":  {icon:"🌡️", title:"Broeikaseffect invullen",    sub:"7 zinnen"},
+  "IV":  {icon:"🌱", title:"Koolstofkringloop invullen", sub:"5 zinnen"},
+  "IVZ": {icon:"⚗️", title:"Verzuring invullen",          sub:"5 zinnen"},
+  "IVM": {icon:"💧", title:"Vermesting invullen",          sub:"4 zinnen"},
+};
+
+const CHAPTER_BADGE = {
+  "6A":"🌱 Koolstofkringloop","6B":"🌡️ Broeikaseffect","6C":"⚗️ Verzuring","6D":"💧 Vermesting",
+  "KK":"🌱 Nat. kringloop","VK":"🏭 Verstoorde kringloop","BK":"🌡️ Broeikaseffect","VZ":"⚗️ Verzuring",
+  "IK":"🌡️ Broeikas","IV":"🌱 Kringloop","IVZ":"⚗️ Verzuring","IVM":"💧 Vermesting",
+};
+
+// ── STATE ──
+let mainTab      = 'begrippen';
+let selB = new Set(B_CATS);
+let selP = new Set(P_CATS);
+let selI = new Set(I_CATS);
+let activeItems  = [], isInvulModus = false, isProcesModus = false;
+let queue=[], current=null, direction='begrip_def', currentMode='mc';
+let sessionCorrect=0, sessionAlmost=0, sessionWrong=0;
+let wrongItems=[], totalInSession=0, answered=false, streak=0;
+const TYPE_RATIO = 0.30;
+
+const CORRECT_MSG = ["Goed zo, Emma! 🌿","Precies! ✅","Top! 🎉","Briljant! 🌟","Excellent! 🚀","Spot on! 💪","Uitstekend! 🧬","Perfect! 🌱"];
+const ALMOST_MSG  = ["Bijna — kleine schrijffout, maar de kern klopt! 🌿","Heel dichtbij! Let op de spelling 📖","Zo goed als goed! 😊","Bijna perfect ✨"];
+const WRONG_MSG   = ["Niet helemaal — maar je leert ervan! 💪","Oeps! Het juiste antwoord staat hieronder 📖","Nog niet goed — oefening baart kunst! 🌿","Probeer het straks opnieuw! 🔁"];
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+function init() {
+  buildChapterList('chapter-list-b', B_CATS, B_META, selB, 'b', BEGRIPPEN);
+  buildChapterList('chapter-list-p', P_CATS, P_META, selP, 'p', PROCESSEN);
+  buildChapterList('chapter-list-i', I_CATS, I_META, selI, 'i', INVUL);
+  document.getElementById('answer-input').addEventListener('keydown', e => { if(e.key==='Enter') checkAnswer(); });
+}
+
+function countFor(items, sel, key) {
+  return items.filter(x => sel.has(x[key||'cat'])).length;
+}
+
+function buildChapterList(id, cats, meta, sel, prefix, allItems) {
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  cats.forEach(cat => {
+    const n = allItems.filter(x => x.cat===cat).length;
+    const card = document.createElement('div');
+    card.className = 'chapter-card' + (sel.has(cat)?' selected':'');
+    card.id = prefix + '-card-' + cat;
+    card.innerHTML =
+      '<div class="cc-icon">'  + meta[cat].icon  + '</div>' +
+      '<div class="cc-body"><div class="cc-title">' + meta[cat].title + '</div>' +
+      '<div class="cc-sub">' + meta[cat].sub + '</div></div>' +
+      '<div class="cc-count">' + n + '</div>' +
+      '<div class="cc-check" id="' + prefix+'-chk-'+cat + '">' + (sel.has(cat)?'✅':'⬜') + '</div>';
+    card.onclick = () => toggleChapter(cat, sel, prefix, allItems);
+    el.appendChild(card);
+  });
+}
+
+function toggleChapter(cat, sel, prefix, allItems) {
+  if (sel.has(cat)) {
+    if (sel.size === 1) return;
+    sel.delete(cat);
+  } else {
+    sel.add(cat);
+  }
+  const isSelected = sel.has(cat);
+  document.getElementById(prefix+'-card-'+cat).classList.toggle('selected', isSelected);
+  document.getElementById(prefix+'-chk-'+cat).textContent = isSelected ? '✅' : '⬜';
+}
+
+function selectAllB(v) { B_CATS.forEach(c => { if(v) selB.add(c); else if(selB.size>1) selB.delete(c); }); buildChapterList('chapter-list-b',B_CATS,B_META,selB,'b',BEGRIPPEN); }
+function selectAllP(v) { P_CATS.forEach(c => { if(v) selP.add(c); else if(selP.size>1) selP.delete(c); }); buildChapterList('chapter-list-p',P_CATS,P_META,selP,'p',PROCESSEN); }
+function selectAllI(v) { I_CATS.forEach(c => { if(v) selI.add(c); else if(selI.size>1) selI.delete(c); }); buildChapterList('chapter-list-i',I_CATS,I_META,selI,'i',INVUL); }
+
+function setMainTab(tab) {
+  mainTab = tab;
+  ['begrippen','processen','invulopdracht'].forEach(t => {
+    document.getElementById('mtab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  SESSION
+// ══════════════════════════════════════════════════════
+function startSession() {
+  isProcesModus  = mainTab === 'processen';
+  isInvulModus   = mainTab === 'invulopdracht';
+  if (isInvulModus) {
+    activeItems = INVUL.filter(x => selI.has(x.cat));
+  } else if (isProcesModus) {
+    activeItems = PROCESSEN.filter(x => selP.has(x.cat));
+  } else {
+    activeItems = BEGRIPPEN.filter(x => selB.has(x.cat));
+  }
+  if (activeItems.length === 0) return;
+  streak = 0;
+  beginQueue(activeItems);
+}
+
+function beginQueue(items) {
+  queue = shuffle([...items]);
+  totalInSession = queue.length;
+  sessionCorrect = sessionAlmost = sessionWrong = 0;
+  wrongItems = []; answered = false; streak = 0;
+  document.getElementById('streak-display').innerHTML = '';
+  showScreen('screen-practice');
+  updateStats();
+  nextQuestion();
+}
+
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function nextQuestion() {
+  answered = false;
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('answer-input').value = '';
+  document.getElementById('question-card').classList.remove('shake');
+  if (queue.length === 0) { showDone(); return; }
+
+  current = queue.shift();
+
+  const badge = CHAPTER_BADGE[current.cat] || current.cat;
+  document.getElementById('chapter-label').textContent = badge;
+
+  const qEl = document.getElementById('question-word');
+  const labelEl = document.getElementById('question-label');
+
+  // ── Bepaal richting ──
+  if (isInvulModus) {
+    direction = 'invul';
+    qEl.textContent = current.vraag;
+    qEl.className = 'big-word definitie';
+    labelEl.textContent = 'Vul het ontbrekende woord in:';
+  } else if (isProcesModus) {
+    direction = 'begrip_def';
+    qEl.textContent = current.begrip;
+    qEl.className = 'big-word';
+    labelEl.textContent = 'Wat beschrijft deze stap?';
+  } else {
+    direction = Math.random() < 0.5 ? 'begrip_def' : 'def_begrip';
+    if (direction === 'begrip_def') {
+      qEl.textContent = current.begrip;
+      qEl.className = 'big-word';
+      labelEl.textContent = 'Wat is de definitie van:';
+    } else {
+      qEl.textContent = current.def;
+      qEl.className = 'big-word definitie';
+      labelEl.textContent = 'Welk begrip hoort bij deze definitie:';
+    }
+  }
+
+  // ── Bepaal modus: typen ALLEEN als antwoord kort genoeg is ──
+  // Antwoord = het woord/de term die Emma moet produceren
+  const correctAnswer = getCorrect();
+  const answerIsShort = correctAnswer.length <= 25;   // bijv. begrip of invulwoord
+  // Processen en begrip→def altijd MC (antwoord is een lange definitie)
+  const forceMC = isProcesModus || direction === 'begrip_def';
+  currentMode = (!forceMC && answerIsShort && Math.random() < TYPE_RATIO) ? 'type' : 'mc';
+
+  document.getElementById('mode-badge').textContent = currentMode==='type' ? '✏️ Typen' : '🔘 Meerkeuze';
+
+  updateStats();
+
+  if (currentMode === 'mc') {
+    document.getElementById('type-input-wrap').style.display = 'none';
+    document.getElementById('mc-wrap').style.display = 'block';
+    // Lange antwoorden (definities, processtappen) altijd 1-koloms
+    const useFull = (direction === 'begrip_def') || isProcesModus || correctAnswer.length > 30;
+    document.getElementById('mc-grid').className = 'mc-grid' + (useFull ? ' full' : '');
+    renderMC();
+  } else {
+    document.getElementById('mc-wrap').style.display = 'none';
+    document.getElementById('type-input-wrap').style.display = 'block';
+    setTimeout(() => document.getElementById('answer-input').focus(), 50);
+  }
+}
+
+function getCorrect() {
+  if (direction === 'invul')      return current.antwoord;
+  if (direction === 'begrip_def') return current.def;
+  return current.begrip;
+}
+
+function renderMC() {
+  const grid = document.getElementById('mc-grid');
+  grid.innerHTML = '';
+  const correct = getCorrect();
+
+  let wrongOpts;
+
+  if (isInvulModus) {
+    // Gebruik altijd de hand-gekozen distractors — nooit random pool
+    wrongOpts = shuffle([...current.distractors]).slice(0, 3);
+  } else if (isProcesModus) {
+    const pool = shuffle(PROCESSEN.filter(w => w !== current));
+    wrongOpts = pool.slice(0, 3).map(w => w.def);
+  } else {
+    const pool = shuffle(BEGRIPPEN.filter(w => w !== current));
+    wrongOpts = pool.slice(0, 3).map(w => direction === 'begrip_def' ? w.def : w.begrip);
+  }
+
+  const opts = shuffle([correct, ...wrongOpts]);
+  opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'mc-btn';
+    btn.textContent = opt;
+    btn.onclick = () => { if(!answered) checkMC(opt, correct, btn); };
+    grid.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  CHECKING
+// ══════════════════════════════════════════════════════
+function norm(s) {
+  return s.toLowerCase()
+    .replace(/[éèêë]/g,'e').replace(/[àâä]/g,'a').replace(/[ùûü]/g,'u')
+    .replace(/[îï]/g,'i').replace(/[ôö]/g,'o').replace(/₂/g,'2').replace(/₆/g,'6')
+    .replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function checkAnswer() {
+  if (answered) { nextQuestion(); return; }
+  const input = document.getElementById('answer-input').value.trim();
+  if (!input) return;
+  const correct = getCorrect();
+  const exact = norm(input) === norm(correct);
+  // Bijna goed: 1 teken verschil (typfout) bij antwoorden langer dan 4 tekens
+  const almost = !exact && correct.length > 4 && levenshtein(norm(input), norm(correct)) === 1;
+  const result = exact ? 'correct' : almost ? 'almost' : 'wrong';
+  recordResult(result);
+  showFeedback(result, correct);
+  if(result==='correct') triggerCorrectEffect();
+  else if(result==='almost') triggerAlmostEffect();
+  else triggerWrongEffect();
+  answered = true;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function checkMC(chosen, correct, btnEl) {
+  answered = true;
+  const result = norm(chosen) === norm(correct) ? 'correct' : 'wrong';
+  document.querySelectorAll('.mc-btn').forEach(b => {
+    b.onclick = null;
+    if(norm(b.textContent)===norm(correct)) b.classList.add('correct');
+    else if(b===btnEl && result==='wrong') b.classList.add('wrong');
+  });
+  recordResult(result);
+  showFeedback(result, correct);
+  if(result==='correct') triggerCorrectEffect();
+  else triggerWrongEffect();
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function recordResult(result) {
+  if(result==='correct'){sessionCorrect++;streak++;}
+  else if(result==='almost'){sessionAlmost++;streak++;}
+  else{sessionWrong++;streak=0;wrongItems.push(current);}
+  updateStats(); updateStreak();
+}
+
+function updateStreak() {
+  const el = document.getElementById('streak-display');
+  if(streak>=3){
+    const f = streak>=7?'🔥🔥🔥':streak>=5?'🔥🔥':'🔥';
+    el.innerHTML='<span class="streak-badge">'+f+' '+streak+' op een rij!</span>';
+    if(streak===5||streak===10) launchRockets(3);
+  } else { el.innerHTML=''; }
+}
+
+function showFeedback(result, correct) {
+  const box = document.getElementById('feedback-box');
+  box.style.display = 'block';
+  if(result==='correct'){
+    box.className='feedback-box correct';
+    box.textContent=pick(CORRECT_MSG);
+  } else if(result==='almost'){
+    box.className='feedback-box almost';
+    box.innerHTML=pick(ALMOST_MSG)+'<br><small>Correct antwoord: <strong>'+correct+'</strong></small>';
+  } else {
+    box.className='feedback-box wrong';
+    box.innerHTML=pick(WRONG_MSG)+'<br><small>Het antwoord is: <strong>'+correct+'</strong></small>';
+  }
+}
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function updateStats() {
+  document.getElementById('stat-correct').textContent = sessionCorrect+(sessionAlmost>0?'+'+sessionAlmost:'');
+  document.getElementById('stat-almost').textContent = sessionAlmost;
+  document.getElementById('stat-remaining').textContent = queue.length;
+  const done = totalInSession-queue.length;
+  const pct = totalInSession>0?Math.round((done/totalInSession)*100):0;
+  document.getElementById('progress-fill').style.width = pct+'%';
+}
+
+// ══════════════════════════════════════════════════════
+//  DONE
+// ══════════════════════════════════════════════════════
+function showDone() {
+  showScreen('screen-done');
+  const total = sessionCorrect+sessionAlmost+sessionWrong;
+  const pct = total>0?Math.round(((sessionCorrect+sessionAlmost*0.5)/total)*100):0;
+  const icon = document.getElementById('done-icon');
+  const title = document.getElementById('done-title');
+  if(pct===100){icon.textContent='🏆';title.textContent='Perfecte score, Emma!';launchConfetti(120);launchRockets(5);}
+  else if(pct>=80){icon.textContent='🌟';title.textContent='Uitstekend gedaan!';launchConfetti(80);launchRockets(3);}
+  else if(pct>=60){icon.textContent='💪';title.textContent='Goed bezig!';launchConfetti(40);}
+  else{icon.textContent='📚';title.textContent='Blijven oefenen!';}
+  document.getElementById('done-summary').textContent=
+    sessionCorrect+' goed, '+sessionAlmost+' bijna, '+sessionWrong+' fout ('+pct+'% score)';
+  setTimeout(()=>{
+    document.getElementById('score-bar').style.width=pct+'%';
+    document.getElementById('score-pct-label').textContent=pct+'%';
+  },200);
+  const listEl=document.getElementById('wrong-list');
+  listEl.innerHTML='';
+  if(wrongItems.length>0){
+    wrongItems.forEach(w=>{
+      const li=document.createElement('li');
+      const label = w.begrip || w.vraag || '—';
+      const answer = w.def || w.antwoord || '—';
+      li.innerHTML='<span>'+label.substring(0,45)+(label.length>45?'…':'')+'</span>' +
+                   '<span class="badge-wrong">'+answer.substring(0,50)+(answer.length>50?'…':'')+'</span>';
+      listEl.appendChild(li);
+    });
+    document.getElementById('wrong-recap').style.display='block';
+    document.getElementById('retry-btn').style.display='block';
+  } else {
+    document.getElementById('wrong-recap').style.display='none';
+    document.getElementById('retry-btn').style.display='none';
+  }
+}
+
+function retryWrong(){beginQueue([...wrongItems]);}
+function restartAll(){beginQueue([...activeItems]);}
+function goToStart(){showScreen('screen-start');}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════════════
+//  EFFECTS
+// ══════════════════════════════════════════════════════
+function triggerCorrectEffect(){launchRockets(1);spawnStars();launchConfetti(60);}
+function triggerAlmostEffect(){spawnStars(2,'🌿');}
+function triggerWrongEffect(){
+  const c=document.getElementById('question-card');
+  c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+}
+function launchRockets(count){
+  const o=document.getElementById('rocket-overlay');
+  for(let i=0;i<count;i++){setTimeout(()=>{
+    const r=document.createElement('div');r.className='rocket';r.textContent='🚀';
+    r.style.left=(10+Math.random()*80)+'%';r.style.bottom='10%';
+    r.style.animationDuration=(0.9+Math.random()*0.5)+'s';
+    o.appendChild(r);setTimeout(()=>r.remove(),1500);
+  },i*200);}
+}
+function spawnStars(count,emoji){
+  count=count||4;emoji=emoji||'⭐';
+  for(let i=0;i<count;i++){setTimeout(()=>{
+    const s=document.createElement('div');s.className='star-burst';s.textContent=emoji;
+    s.style.top=(20+Math.random()*60)+'%';s.style.left=(10+Math.random()*80)+'%';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),900);
+  },i*120);}
+}
+function launchConfetti(count){
+  const canvas=document.getElementById('confetti-canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const colors=['#4caf50','#81c784','#a5d6a7','#ffb300','#66bb6a','#26a69a','#aed581'];
+  const pieces=[];
+  for(let i=0;i<count;i++){pieces.push({
+    x:Math.random()*canvas.width,y:-10-Math.random()*40,
+    w:8+Math.random()*8,h:5+Math.random()*5,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    vx:(Math.random()-0.5)*4,vy:3+Math.random()*4,
+    rot:Math.random()*360,vrot:(Math.random()-0.5)*8
+  });}
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.rot+=p.vrot;p.vy+=0.08;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,1-frame/80);
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    frame++;
+    if(frame<90) requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+
+// Levenshtein afstand — voor 1-teken-typfout detectie
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m+1}, (_,i) => Array.from({length: n+1}, (_,j) => j===0?i:0));
+  for(let j=1;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1] : 1+Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+init();
+</script>
+</body>
+</html>
